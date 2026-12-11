@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWG to mm² Calculator | Kaweei</title>
+<style>
+:root{color-scheme:light;font:100%/1.55 system-ui,sans-serif;color:#17212b;background:#f5f6f8}
+body{max-width:45rem;margin:3rem auto;padding:0 1rem}
+main{background:#fff;border:1px solid #dce0e6;border-top:5px solid #e8aa23;border-radius:1rem;padding:clamp(1.1rem,4vw,2.25rem)}
+h1{margin:.35rem 0;font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.15}
+.kicker{font-size:.8rem;font-weight:700;letter-spacing:.13em;color:#525e68}
+label{display:block;font-weight:600}select{font:inherit;padding:.45rem .7rem;max-width:100%}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.75rem}
+dl div{background:#f5f6f8;padding:.75rem;border-radius:.5rem}
+dt{font-size:.9rem}dd{margin:0;font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums}
+a{color:#164d89}a:focus-visible,select:focus-visible{outline:3px solid #a65c00;outline-offset:3px}
+.note{border-left:3px solid #e8aa23;padding-left:.7rem}
+</style>
+<main>
+<header><span class="kicker">KAWEEI ENGINEERING REFERENCE</span><h1>AWG to mm² Calculator</h1><p>Look up the nominal bare, round solid conductor diameter and cross-sectional area for 4/0 to 40 AWG.</p></header>
+<label for="gauge">American Wire Gauge</label><select id="gauge"></select>
+<dl aria-live="polite"><div><dt>Conductor diameter</dt><dd id="diameter"></dd></div><div><dt>Cross-sectional area</dt><dd id="area"></dd></div></dl>
+<noscript><p>JavaScript is required for the calculator. The CSV lookup table works without it.</p></noscript>
+<p class="note">AWG does not give the insulation outside diameter or ampacity. For stranded wire, use the manufacturer’s actual dimensions. Check the wire, terminal crimp range and connector housing together before specifying a substitute.</p>
+<ul><li><a href="awg-to-mm2.csv" download>Download the 44-size CSV reference</a></li><li><a href="https://www.kaweei.com/wire-harness-intro/awg-vs-mm2">AWG to mm² Conversion Chart and Wire Gauge Guide</a></li><li><a href="https://www.kaweei.com/wire-harness-intro/wire-harness-component-selection">Kaweei’s wire, terminal and housing selection case</a></li></ul>
+</main>
+<script>
+"use strict";
+function convert(n) {
+  if (!Number.isInteger(n) || n < -3 || n > 40) throw new RangeError("Unsupported AWG");
+  const diameter = 0.127 * 92 ** ((36 - n) / 39);
+  return { diameter, area: Math.PI * diameter ** 2 / 4 };
+}
+const gauge = document.getElementById("gauge");
+for (let n = -3; n <= 40; n++) {
+  const option = document.createElement("option");
+  option.value = String(n);
+  option.textContent = (n <= 0 ? (1-n) + "/0" : String(n)) + " AWG";
+  gauge.append(option);
+}
+gauge.value = "18";
+function show() {
+  const {diameter, area} = convert(Number(gauge.value));
+  document.getElementById("diameter").textContent = Number(diameter.toPrecision(5)) + " mm";
+  document.getElementById("area").textContent = Number(area.toPrecision(5)) + " mm²";
+}
+gauge.addEventListener("change", show);
+show();
+</script>
+</html>
